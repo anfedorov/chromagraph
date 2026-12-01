@@ -3,6 +3,14 @@ import { readdir, readFile, writeFile } from "node:fs/promises"
 const publicDir = new URL("../public/", import.meta.url)
 const sources = [new URL("../public/", import.meta.url), new URL("../photo-src/", import.meta.url)]
 
+// Skip a partial upload. A truncated JPEG would change the colorimetry.
+const expectedBytes = {
+  "samples.jpg": 145118,
+  "alt.jpg": 261456,
+  "og.jpg": 90730,
+  "x-banner.jpg": 57469,
+}
+
 for (const dir of sources) {
   let names
   try {
@@ -28,6 +36,12 @@ for (const dir of sources) {
     urls.sort((a, b) => a.pathname.localeCompare(b.pathname))
     let encoded = ""
     for (const url of urls) encoded += (await readFile(url, "utf8")).replace(/\s+/g, "")
-    await writeFile(new URL(base, publicDir), Buffer.from(encoded, "base64"))
+    const bytes = Buffer.from(encoded, "base64")
+    const expected = expectedBytes[base]
+    if (expected != null && bytes.length !== expected) {
+      console.warn(`skip ${base}: decoded ${bytes.length} bytes, expected ${expected}`)
+      continue
+    }
+    await writeFile(new URL(base, publicDir), bytes)
   }
 }
