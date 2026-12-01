@@ -13,6 +13,36 @@ const expectedSha256 = {
   "x-banner.jpg": "de1f908d685194016f4b252b3284c0c61d1dcca558acb1a2020af981f24e8608",
 }
 
+async function loadFixes() {
+  const fixes = new Map()
+  let text
+  try {
+    text = await readFile(new URL("../photo-src/fixes.tsv", import.meta.url), "utf8")
+  } catch {
+    return fixes
+  }
+  for (const line of text.split("\n")) {
+    if (!line || line.startsWith("#")) continue
+    const [name, indexText, ch] = line.split("\t")
+    const index = Number(indexText)
+    if (!name || !Number.isInteger(index) || ch == null || ch.length !== 1) continue
+    const list = fixes.get(name) ?? []
+    list.push([index, ch])
+    fixes.set(name, list)
+  }
+  return fixes
+}
+
+function applyFixes(text, name, fixes) {
+  const list = fixes.get(name)
+  if (!list?.length) return text
+  const chars = text.split("")
+  for (const [index, ch] of list) chars[index] = ch
+  return chars.join("")
+}
+
+const fixes = await loadFixes()
+
 for (const dir of sources) {
   let names
   try {
@@ -37,7 +67,10 @@ for (const dir of sources) {
   for (const [base, urls] of groups) {
     urls.sort((a, b) => a.pathname.localeCompare(b.pathname))
     let encoded = ""
-    for (const url of urls) encoded += (await readFile(url, "utf8")).replace(/\s+/g, "")
+    for (const url of urls) {
+      const part = decodeURIComponent(url.pathname.split("/").pop())
+      encoded += applyFixes((await readFile(url, "utf8")).replace(/\s+/g, ""), part, fixes)
+    }
     const bytes = Buffer.from(encoded, "base64")
     const digest = createHash("sha256").update(bytes).digest("hex")
     const expected = expectedSha256[base]
