@@ -1,14 +1,16 @@
+import { createHash } from "node:crypto"
 import { readdir, readFile, writeFile } from "node:fs/promises"
 
 const publicDir = new URL("../public/", import.meta.url)
 const sources = [new URL("../public/", import.meta.url), new URL("../photo-src/", import.meta.url)]
 
-// Skip a partial upload. A truncated JPEG would change the colorimetry.
-const expectedBytes = {
-  "samples.jpg": 145118,
-  "alt.jpg": 261456,
-  "og.jpg": 90730,
-  "x-banner.jpg": 57469,
+// A one-character transcription error still decodes to the right length.
+// Only publish a photograph whose bytes match the original file.
+const expectedSha256 = {
+  "samples.jpg": "198f46a583c0d354807d9d48681dc2099aad47af531d51af9604273a6b118402",
+  "alt.jpg": "6377c08b714341d8a4319e92a485dea14b5ee5b600936d10a5f8bff13685b574",
+  "og.jpg": "54fd6171d247901a710d4fb435992a26a7f0af49ebf489d13beabeb5ba8163be",
+  "x-banner.jpg": "de1f908d685194016f4b252b3284c0c61d1dcca558acb1a2020af981f24e8608",
 }
 
 for (const dir of sources) {
@@ -37,9 +39,10 @@ for (const dir of sources) {
     let encoded = ""
     for (const url of urls) encoded += (await readFile(url, "utf8")).replace(/\s+/g, "")
     const bytes = Buffer.from(encoded, "base64")
-    const expected = expectedBytes[base]
-    if (expected != null && bytes.length !== expected) {
-      console.warn(`skip ${base}: decoded ${bytes.length} bytes, expected ${expected}`)
+    const digest = createHash("sha256").update(bytes).digest("hex")
+    const expected = expectedSha256[base]
+    if (expected != null && digest !== expected) {
+      console.warn(`skip ${base}: sha256 ${digest} != ${expected}`)
       continue
     }
     await writeFile(new URL(base, publicDir), bytes)
