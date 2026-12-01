@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Chromagraph — RGB colorimetry</title>
+    <meta
+      name="description"
+      content="Interactive 3D RGB scatter plot of four liquid samples measured from a photograph."
+    />
+    <meta name="theme-color" content="#f3efe6" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <script>
+      ;(function () {
+        function stop(event) {
+          event.preventDefault()
+        }
+        document.addEventListener("gesturestart", stop, { passive: false })
+        document.addEventListener("gesturechange", stop, { passive: false })
+        document.addEventListener("gestureend", stop, { passive: false })
+        document.addEventListener(
+          "touchmove",
+          function (event) {
+            if (event.touches && event.touches.length > 1) event.preventDefault()
+          },
+          { passive: false },
+        )
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/main.tsx"></script>
+  </body>
+</html>
