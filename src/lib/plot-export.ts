@@ -81,13 +81,13 @@ function drawFooter(
   ctx.textBaseline = "middle"
   ctx.fillStyle = PLOT.ink
   ctx.font = `600 ${15 * dpr}px "Source Sans 3", sans-serif`
-  ctx.fillText("Chromagraph  \u00b7  device RGB", pad, top + 26 * dpr)
+  ctx.fillText("Chromagraph  ·  device RGB", pad, top + 26 * dpr)
 
   const { r, g, b } = shot.domain
   const range =
     shot.mode === "full"
-      ? "Full space  \u00b7  R 0\u2013255  \u00b7  G 0\u2013255  \u00b7  B 0\u2013255"
-      : `Close-up  \u00b7  R ${r[0]}\u2013${r[1]}  \u00b7  G ${g[0]}\u2013${g[1]}  \u00b7  B ${b[0]}\u2013${b[1]}`
+      ? "Full space  ·  R 0–255  ·  G 0–255  ·  B 0–255"
+      : `Close-up  ·  R ${r[0]}–${r[1]}  ·  G ${g[0]}–${g[1]}  ·  B ${b[0]}–${b[1]}`
   ctx.fillStyle = PLOT.muted
   ctx.font = `500 ${12 * dpr}px "Source Sans 3", sans-serif`
   ctx.fillText(range, pad, top + 48 * dpr)

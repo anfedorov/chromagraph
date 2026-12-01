@@ -19,10 +19,10 @@ export const SAMPLES: readonly Sample[] = [
 /** Extra reads from the alternate photograph, after the original four. */
 export const ALT_SAMPLES: readonly Sample[] = [
   ...SAMPLES,
-  { id: 5, name: "Top left \u00b7 2", product: "Half & half", r: 198, g: 184, b: 155, hex: "#C6B89B" },
-  { id: 6, name: "Top right \u00b7 2", product: "Skim milk", r: 154, g: 126, b: 89, hex: "#9A7E59" },
-  { id: 7, name: "Bottom left \u00b7 2", product: "Half & half", r: 196, g: 182, b: 155, hex: "#C4B69B" },
-  { id: 8, name: "Bottom right \u00b7 2", product: "Whole milk", r: 182, g: 168, b: 139, hex: "#B6A88B" },
+  { id: 5, name: "Top left · 2", product: "Half & half", r: 198, g: 184, b: 155, hex: "#C6B89B" },
+  { id: 6, name: "Top right · 2", product: "Skim milk", r: 154, g: 126, b: 89, hex: "#9A7E59" },
+  { id: 7, name: "Bottom left · 2", product: "Half & half", r: 196, g: 182, b: 155, hex: "#C4B69B" },
+  { id: 8, name: "Bottom right · 2", product: "Whole milk", r: 182, g: 168, b: 139, hex: "#B6A88B" },
 ]
 
 export const MAX_POINTS = ALT_SAMPLES.length
@@ -117,7 +117,7 @@ function alignedWindow(values: readonly number[]): [number, number] {
   return [low, low + span]
 }
 
-/** Padded window around the four samples. Stable \u2014 not recomputed from visibility. */
+/** Padded window around the four samples. Stable — not recomputed from visibility. */
 export const CLOSE_DOMAIN: Domain = {
   r: alignedWindow(SAMPLES.map((sample) => sample.r)),
   g: alignedWindow(SAMPLES.map((sample) => sample.g)),
@@ -164,9 +164,9 @@ export function domainFor(mode: Mode, samples: readonly Sample[] = SAMPLES): Dom
 }
 
 export function domainCaption(mode: Mode, domain: Domain): string {
-  if (mode === "full") return "Full device range, 0\u2013255 on red, green, and blue."
+  if (mode === "full") return "Full device range, 0–255 on red, green, and blue."
   const { r, g, b } = domain
-  return `Close-up window \u2014 R ${r[0]}\u2013${r[1]}, G ${g[0]}\u2013${g[1]}, B ${b[0]}\u2013${b[1]}. Axes are cropped, not 0\u2013255.`
+  return `Close-up window — R ${r[0]}–${r[1]}, G ${g[0]}–${g[1]}, B ${b[0]}–${b[1]}. Axes are cropped, not 0–255.`
 }
 
 export function rgbDistance(a: Sample, b: Sample): number {

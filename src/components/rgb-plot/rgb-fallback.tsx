@@ -4,9 +4,9 @@ import { type AxisKey, domainFor } from "@/data/samples"
 import { useAnalysis, useCatalog } from "@/state/analysis"
 
 const PAIRS: { id: string; x: AxisKey; y: AxisKey; label: string }[] = [
-  { id: "rg", x: "r", y: "g", label: "Red \u00d7 green" },
-  { id: "rb", x: "r", y: "b", label: "Red \u00d7 blue" },
-  { id: "gb", x: "g", y: "b", label: "Green \u00d7 blue" },
+  { id: "rg", x: "r", y: "g", label: "Red × green" },
+  { id: "rb", x: "r", y: "b", label: "Red × blue" },
+  { id: "gb", x: "g", y: "b", label: "Green × blue" },
 ]
 
 const AXIS_NAME: Record<AxisKey, string> = { r: "R", g: "G", b: "B" }
@@ -80,7 +80,7 @@ export function RgbFallback({ reason }: { reason: string }) {
                   <div className="chart-tip">
                     <strong>{row.name}</strong>
                     <span>
-                      {row.r}, {row.g}, {row.b} \u00b7 {row.hex}
+                      {row.r}, {row.g}, {row.b} · {row.hex}
                     </span>
                   </div>
                 )
